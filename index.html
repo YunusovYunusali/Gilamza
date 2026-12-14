@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3ee" />
+    <title>GilamKo'r — Xonada ko'rib tanlang</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-checking">
+    <section class="auth-gate" id="authGate" role="status" aria-live="polite">
+      <div class="auth-gate-card">
+        <span class="auth-gate-brand">gilamko'r</span>
+        <p id="authGateMessage">Hisob tekshirilmoqda...</p>
+        <button type="button" class="button secondary" id="authGateRetry" hidden>Qayta urinish</button>
+      </div>
+    </section>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="GilamKo'r bosh sahifa">
+          <span class="brand-mark"><span></span><span></span></span>
+          <span class="brand-copy"><b>gilamko'r</b><small>UYINGIZGA MOS GILAM</small></span>
+        </a>
+        <div class="top-actions">
+          <button class="button secondary" id="uploadRoomButton"><span class="button-icon">＋</span><span class="upload-desktop-label">Xona rasmini yuklash</span><span class="upload-mobile-label">Rasm</span></button>
+          <input id="roomFile" type="file" accept="image/*,.heic,.heif" hidden />
+          <input id="cameraFile" type="file" accept="image/*,.heic,.heif" capture="environment" hidden />
+          <button class="button secondary compare-toggle" id="compareToggle" aria-pressed="false"><span class="action-icon">◐</span><span>Oldin / Keyin</span></button>
+          <span class="top-divider"></span>
+          <button class="button secondary reset-button" id="resetRoom"><span class="action-icon">↺</span><span>Qayta tiklash</span></button>
+          <label class="format-select" aria-label="Rasm formati"><select id="exportFormat"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+          <button class="button primary" id="downloadButton"><span class="action-icon">↓</span><span>Rasmni saqlash</span></button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="editor">
+          <div class="editor-heading">
+            <div class="project-label"><span class="live-dot"></span><span id="roomName">Yashash xonasi</span><span class="local-badge">BRAUZERDA</span></div>
+            <div class="hint" id="editorHint">Orqa nuqtalar — devor/pol tutashuvi; old nuqtalar — kamera tomoni</div>
+          </div>
+          <div class="stage-area">
+            <div class="stage" id="stage">
+              <canvas id="preview" aria-label="Gilam joylashtirish ish maydoni"></canvas>
+              <svg class="perspective-overlay" id="perspectiveOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon id="rugOutline" points=""></polygon></svg>
+              <div class="corner-layer" id="cornerLayer"></div>
+              <div class="brush-cursor" id="brushCursor" hidden></div>
+              <div class="compare-line" id="compareLine"><span>OLDIN</span><i></i><span>KEYIN</span></div>
+            </div>
+            <div class="empty-state" id="emptyState" hidden>
+              <span class="empty-icon">⌂</span><strong>Xona rasmini tanlang</strong>
+              <p>JPG, PNG, WebP yoki iPhone HEIC/HEIF rasmini tanlang.</p>
+              <button class="button primary" id="emptyUpload">Rasm yuklash</button>
+            </div>
+          </div>
+          <div class="editor-footer">
+            <div class="quick-tools">
+              <button class="tool active" data-tool="corners"><span class="tool-symbol">⌗</span> 4 burchak</button>
+              <button class="tool" data-tool="erase"><span class="tool-symbol">◌</span> Mebel o'chirg'ichi</button>
+              <button class="tool" data-tool="restore"><span class="tool-symbol">✎</span> Tiklash</button>
+            </div>
+            <div class="tool-settings">
+              <label class="compact-control brush-control"><span>Cho'tka</span><input id="brushSize" type="range" min="8" max="120" value="38" /><output id="brushSizeValue">38</output></label>
+              <label class="compact-control feather-control"><span>Yumshoqlik</span><input id="brushFeather" type="range" min="0" max="100" value="65" /></label>
+              <button class="icon-button" id="undoButton" title="Orqaga (Ctrl+Z)" aria-label="Orqaga">↶</button>
+              <button class="text-button" id="clearMaskButton">Maskani tozalash</button>
+            </div>
+            <div class="light-settings">
+              <label class="slider-control"><span>Yorug'lik</span><input id="brightness" type="range" min="55" max="145" value="100" /><output>100%</output></label>
+              <label class="slider-control"><span>Kontrast</span><input id="contrast" type="range" min="60" max="150" value="100" /><output>100%</output></label>
+              <label class="slider-control"><span>Shaffoflik</span><input id="opacity" type="range" min="35" max="100" value="94" /><output>94%</output></label>
+              <label class="slider-control shadow-control"><span>Kontakt soya</span><input id="shadow" type="range" min="0" max="60" value="20" /><output>20%</output></label>
+            </div>
+          </div>
+          <div class="compare-controls" id="compareControls" hidden>
+            <span>Asl xona</span><input id="compareRange" type="range" min="0" max="100" value="50" /><span>Gilam bilan</span>
+          </div>
+          <div class="shape-bar">
+            <span>Gilam shakli</span>
+            <div class="shape-options" id="shapeOptions">
+              <button class="shape-option active" data-shape="rectangle">▰ To'rtburchak</button>
+              <button class="shape-option" data-shape="oval">⬭ Oval</button>
+              <button class="shape-option" data-shape="circle">◯ Dumaloq</button>
+            </div>
+            <label class="include-info"><input id="includeInfo" type="checkbox" /> Narxni rasmga qo'shish</label>
+            <div class="room-presets"><span>Namuna:</span><button data-room="living">Yashash xonasi</button><button data-room="sunny">Yorug' xona</button><select id="savedRooms" aria-label="Saqlangan xonalar"><option value="">Saqlangan xona...</option></select></div>
+          </div>
+        </section>
+
+        <aside class="catalog">
+          <div class="cloud-access">
+            <div><span class="storage-dot" id="cloudDot"></span><span id="cloudStatusText">Mahalliy demo katalogi</span></div>
+            <a class="cloud-account-button cloud-settings-button" id="adminSettingsButton" href="admin.html" hidden>⚙ Sozlamalar</a>
+            <button type="button" class="cloud-account-button" id="cloudAccountButton">Supabase sozlash</button>
+          </div>
+          <div class="catalog-heading">
+            <div><p>DO'KON KATALOGI</p><h1>Gilamlar <span id="rugCount">0</span></h1></div>
+            <button class="add-button" id="addRugButton" title="Yangi gilam qo'shish">＋</button>
+          </div>
+          <button class="add-rug" id="addRugWide"><span>＋</span> Yangi gilam qo'shish</button>
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Gilam nomini qidiring..." /><kbd>Ctrl K</kbd></label>
+          <div class="filters" id="filters">
+            <button class="selected" data-filter="all">Barchasi</button><button data-filter="Klassik">Klassik</button>
+            <button data-filter="Zamonaviy">Zamonaviy</button><button data-filter="Kilim">Kilim</button>
+            <button data-filter="Oval">Oval / Dumaloq</button>
+          </div>
+          <div class="rug-grid" id="rugGrid"></div>
+          <div class="catalog-foot"><span class="storage-dot"></span><span id="storageNote">Katalog va xonalar faqat ushbu qurilmada saqlanadi</span></div>
+        </aside>
+      </div>
+    </main>
+
+    <input id="rugFile" type="file" accept="image/*,.heic,.heif" hidden />
+    <div class="modal-backdrop source-backdrop" id="sourceChooser" hidden>
+      <section class="source-modal" role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
+        <button class="icon-button source-close" id="closeSourceChooser" aria-label="Yopish">×</button>
+        <p>XONA RASMI</p>
+        <h2 id="sourceTitle">Rasmni qayerdan olamiz?</h2>
+        <button class="source-choice" id="chooseGallery"><span>▧</span><span><b>Galereyadan tanlash</b><small>Mavjud suratni yuklash</small></span></button>
+        <button class="source-choice" id="chooseCamera"><span>◎</span><span><b>Kamera bilan olish</b><small>Yangi suratga tushirish</small></span></button>
+        <small class="source-note">iPhone HEIC/HEIF rasmlari qurilmangizda JPEG'ga aylantiriladi.</small>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="rugModal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <header class="modal-heading"><div><p>KATALOGGA QO'SHISH</p><h2 id="modalTitle">Yangi gilam</h2></div><button class="icon-button" id="closeModal" aria-label="Yopish">×</button></header>
+        <div class="modal-body">
+          <div class="crop-section">
+            <div class="crop-stage" id="cropStage"><canvas id="cropCanvas"></canvas><div class="crop-points" id="cropPoints"></div></div>
+            <p class="crop-help" id="cropHelp">Gilam chetlariga tortib 4 nuqtani moslang. Rasm tanlanganda gilam avtomatik tekislanadi.</p>
+            <button class="button secondary crop-upload" id="cropUpload">Rasm tanlash</button>
+          </div>
+          <div class="rug-fields">
+            <label>Gilam nomi<input id="newRugName" maxlength="50" placeholder="Masalan, Buxoro" /></label>
+            <div class="field-row"><label>O'lchami<input id="newRugSize" maxlength="30" placeholder="200 × 300 sm" /></label><label>Narxi (so'm)<input id="newRugPrice" type="number" min="0" step="1000" placeholder="2450000" /></label></div>
+            <div class="field-row"><label>Uslub<select id="newRugStyle"><option>Klassik</option><option>Zamonaviy</option><option>Kilim</option></select></label><label>Shakli<select id="newRugShape"><option value="rectangle">To'rtburchak</option><option value="oval">Oval</option><option value="circle">Dumaloq</option></select></label></div>
+            <p class="privacy-note" id="cloudPrivacyNote">Rasmlar tashqi serverga yuborilmaydi — shu brauzerda saqlanadi.</p>
+          </div>
+        </div>
+        <footer class="modal-footer"><button class="button secondary" id="cancelModal">Bekor qilish</button><button class="button primary" id="saveRugButton">Katalogga saqlash</button></footer>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="app.js"></script>
+    <script src="supabase-cloud.js"></script>
+  </body>
+</html>

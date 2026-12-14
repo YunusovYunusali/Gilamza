@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3ee" />
+    <title>Admin panel — GilamKo'r</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-page">
+    <header class="admin-header">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span class="brand-copy"><b>gilamko'r</b><small>MAGAZIN SOZLAMALARI</small></span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin amallari">
+        <span class="admin-identity" id="adminIdentity"></span>
+        <a class="button secondary" href="index.html">Ilovaga qaytish</a>
+        <button class="button secondary" id="adminSignOut" type="button">Chiqish</button>
+      </nav>
+    </header>
+
+    <main class="admin-main">
+      <section class="admin-state" id="adminLoading" role="status">Admin huquqi tekshirilmoqda...</section>
+      <section class="admin-state admin-state-error" id="adminError" role="alert" hidden>
+        <h1>Sozlamalarni ochib bo'lmadi</h1>
+        <p id="adminErrorText"></p>
+        <button class="button secondary" id="retryAdmin" type="button">Qayta urinish</button>
+      </section>
+
+      <div id="adminContent" hidden>
+        <div class="admin-heading">
+          <p>DO'KON SOZLAMALARI</p>
+          <h1>Do'kon sozlamalari</h1>
+          <span>Yordamchilarni boshqaring va ularga umumiy gilam katalogidan foydalanish huquqini bering.</span>
+        </div>
+
+        <section class="admin-card">
+          <div class="admin-card-heading">
+            <div>
+              <span class="admin-kicker">SOTUVCHILAR</span>
+              <h2>Yordamchi qo'shish</h2>
+              <p>Yordamchiga 5 xonali ID va parol belgilang. U shu ma'lumotlar bilan tizimga kirib, do'koningiz katalogidan foydalanadi.</p>
+            </div>
+            <span class="admin-card-icon" aria-hidden="true">＋</span>
+          </div>
+
+          <button class="button primary helper-open-button" id="openHelperForm" type="button">＋ Yordamchi qo'shish</button>
+
+          <form class="helper-form" id="helperForm" hidden>
+            <label>
+              Yordamchi ID
+              <input id="helperId" type="text" inputmode="numeric" minlength="5" maxlength="5" pattern="[0-9]{5}" autocomplete="off" placeholder="Masalan, 12345" required />
+              <small>Aynan 5 ta raqam kiriting. ID barcha do'konlar bo'yicha takrorlanmas bo'lishi kerak.</small>
+            </label>
+            <label>
+              Parol
+              <input id="helperPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Kamida 8 ta belgi" required />
+            </label>
+            <label>
+              Parolni tasdiqlang
+              <input id="helperPasswordConfirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Parolni qayta kiriting" required />
+            </label>
+            <p class="admin-form-message" id="helperMessage" role="status" aria-live="polite" hidden></p>
+            <div class="admin-form-actions">
+              <button class="button secondary" id="cancelHelper" type="button">Bekor qilish</button>
+              <button class="button primary" id="createHelper" type="submit">Hisob yaratish</button>
+            </div>
+          </form>
+
+          <section class="helper-created" id="helperCreated" aria-live="polite" hidden>
+            <h3>Yordamchi hisobi tayyor</h3>
+            <p>Quyidagi ma'lumotlarni yordamchiga bering. Parol keyin qayta ko'rsatilmaydi.</p>
+            <dl>
+              <div><dt>ID</dt><dd id="createdHelperId"></dd></div>
+              <div><dt>Parol</dt><dd id="createdHelperPassword"></dd></div>
+            </dl>
+            <p class="copy-message" id="copyMessage" role="status" aria-live="polite"></p>
+            <div class="admin-form-actions">
+              <button class="button secondary" id="copyCredentials" type="button">ID va parolni nusxalash</button>
+              <button class="button primary" id="addAnotherHelper" type="button">Yana yordamchi qo'shish</button>
+            </div>
+          </section>
+          <p class="admin-security-note">Har bir sotuvchiga alohida ID va parol bering. Parolni umumiy joyda saqlamang.</p>
+        </section>
+      </div>
+    </main>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
